@@ -83,3 +83,7 @@ summary { cursor: pointer; color: var(--accent); padding: 8px 0; }
 .tags li { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 0.9rem; background: var(--surface); margin: 0; }
 .links { display: flex; gap: 20px; flex-wrap: wrap; font-weight: 600; }
 footer { max-width: var(--max); margin: 0 auto; padding: 28px 20px 48px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); }
+
+/* Serviços: 4 itens em 2 colunas, sem item órfão */
+#servicos .cols { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+@media (max-width: 520px) { #servicos .cols { grid-template-columns: 1fr; } }
