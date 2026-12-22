@@ -105,7 +105,7 @@ const html = `<!doctype html>
 ${posts.join('\n')}
 </main>
 <footer>
-  <p><a href="https://github.com/tiagpesce" rel="noopener">GitHub</a></p>
+  <p><a href="https://github.com/tiagopesce" rel="noopener">GitHub</a></p>
   <p>© 2026 Tiago Pesce</p>
 </footer>
 </body>
