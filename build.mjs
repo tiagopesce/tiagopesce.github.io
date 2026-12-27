@@ -52,14 +52,8 @@ const posts = [
     '  <p>Strokmatic DS build-in-as-component ready to code using ClaudeCode and OpenBot. Architeture is set in Figma, color system is OKLCH matrix.</p>',
   ].join('\n')),
   post('Feb 10th, 2025', set(31, 35, 'Figma collaboration techniques, slide')),
-  post('Oct 10th, 2024', [
-    '  <h2>Strokmatic Design System</h2>',
-    link('https://www.figma.com/design/0jfs0wcxnPCXN6QdwzGOem/Strokmatic-DS--Portfolio-?node-id=48-1065&amp;t=0lL4lTEaBekjBBZO-1', 'Strokmatic DS (Portfolio)', 'figma.com'),
-    tags(['design system', 'figma', 'figmadesign', 'ui ux design']),
-  ].join('\n')),
   post('May 20th, 2024', [
     '  <h2>UI Vision King</h2>',
-    link('https://www.figma.com/design/DiigdCDAk1nvXpkPzmwaXz/UI---Projects?node-id=2-12418&amp;t=ts5RoD21xIOGk5K1-11', 'UI Projects', 'figma.com'),
     '  <div lang="pt-BR">',
     '  <p>Telas para interface de um sistema de inspeção para aços longos. Inclui:</p>',
     '  <ul>\n    <li>inspeção em tempo real em 2 pontos diferentes da linha de produção;</li>\n    <li>login de usuários, gestão de cargos;</li>\n    <li>telas de manutenção e saúde do hardware;</li>\n    <li>relatórios em CSV e PDF (com layout padronizado).</li>\n  </ul>',
