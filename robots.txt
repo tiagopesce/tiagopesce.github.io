@@ -1,0 +1,3 @@
+# As paginas usam noindex na propria tag; nao bloquear "/" aqui, senao o buscador nao le o noindex.
+User-agent: *
+Disallow: /assets/
