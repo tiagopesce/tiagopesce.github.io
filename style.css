@@ -71,3 +71,10 @@ footer p { margin: 0 0 6px; }
   .set { columns: 1; }
   .card { flex-direction: column; gap: 2px; }
 }
+
+/* Versões por enfoque: abertura, números e divisor. */
+.intro { max-width: 620px; margin: 16px auto 0; font-size: 1.05rem; }
+.strip { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 760px; margin: 20px auto 0; padding: 0; }
+.strip li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--card); color: var(--soft); font-size: .875rem; }
+.strip strong { color: var(--text); font-size: 1.1rem; margin-right: 4px; }
+.more { margin: 40px 0 16px; font-size: 1rem; color: var(--soft); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }

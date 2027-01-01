@@ -1,4 +1,6 @@
 // Gera index.html a partir da lista de posts (mesma ordem do Tumblr).
+// Versões por enfoque: cada arquivo .json em ../versoes vira uma pasta (ex.: ds/index.html)
+// com abertura própria e outra ordem dos mesmos posts. A raiz continua com tudo.
 import fs from 'node:fs';
 const dim = {};
 for (const f of fs.readdirSync('assets')) {
@@ -44,7 +46,7 @@ const posts = [
     '  <h3>5. Pages</h3>',
     fig('atomic-5-page', 'Register page in dark mode with the error state'),
     '  <p>A page is the template with real content and real states: a person\'s name, a registration ID, and the error that person will meet when the ID is already taken. Light and dark are the same page with different tokens.</p>',
-    '  <p>The rule that holds it together: a component calls another component and nothing is copied. Fix the atom and every page that uses it is fixed. All 36 components are in the next post.</p>',
+    '  <p>The rule that holds it together: a component calls another component and nothing is copied. Fix the atom and every page that uses it is fixed. A selection of the components is in the next post.</p>',
     tags(['design system', 'atomic design', 'figma', 'ui ux design']),
   ].join('\n')),
   post('Oct 23rd, 2026', [
@@ -78,15 +80,30 @@ const posts = [
   ].join('\n')),
 ];
 
-const html = `<!doctype html>
+// Mesma ordem da lista acima; é por estes nomes que uma versão escolhe a ordem.
+const ids = ['atoms', 'sheets', 'collab', 'visionking', 'jogscan'];
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+const page = (v = {}) => {
+  const up = v.slug ? '../'.repeat(v.slug.split('/').length) : '';
+  const first = (v.ordem || []).filter(id => ids.includes(id));
+  const rest = ids.filter(id => !first.includes(id));
+  const get = id => posts[ids.indexOf(id)];
+  const body = v.slug
+    ? [...first.map(get), rest.length ? '<h2 class="more">More work</h2>' : '', ...rest.map(get)].filter(Boolean).join('\n')
+    : posts.join('\n');
+  const intro = v.intro ? `\n  <p class="intro">${esc(v.intro)}</p>` : '';
+  const strip = (v.numeros || []).length
+    ? `\n  <ul class="strip">\n${v.numeros.map(([n, t]) => `    <li><strong>${esc(n)}</strong> ${esc(t)}</li>`).join('\n')}\n  </ul>` : '';
+  const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex, nofollow, noimageindex">
-<title>Tiago Pesce</title>
-<meta name="description" content="Tiago Pesce: UX and UI Designer. Figma, AfterEffects, Photoshop, Blender 3D.">
+<title>Tiago Pesce${v.titulo ? ': ' + esc(v.titulo) : ''}</title>
+<meta name="description" content="${v.intro ? esc(v.intro).replace(/"/g, '&quot;') : 'Tiago Pesce: UX and UI Designer. Figma, AfterEffects, Photoshop, Blender 3D.'}">
 <link rel="icon" href="assets/avatar.jpg">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -94,17 +111,28 @@ const html = `<!doctype html>
 <header class="blog">
   <img class="avatar" src="assets/avatar.jpg" width="128" height="128" alt="">
   <h1>Tiago Pesce</h1>
-  <p class="tagline">| UX and UI Designer | Figma | AfterEffects | Photoshop | Blender 3D |</p>
+  <p class="tagline">${v.tagline ? esc(v.tagline) : '| UX and UI Designer | Figma | AfterEffects | Photoshop | Blender 3D |'}</p>${intro}${strip}
 </header>
 <main>
-${posts.join('\n')}
+${body}
 </main>
-<footer>
+<footer>${v.slug ? `\n  <p><a href="${up}">Full portfolio</a></p>` : ''}
   <p><a href="https://github.com/tiagopesce" rel="noopener">GitHub</a></p>
   <p>© 2026 Tiago Pesce</p>
 </footer>
 </body>
 </html>
 `;
-fs.writeFileSync('index.html', html);
-console.log('ok', html.length, 'bytes');
+  return up ? html.replace(/(href|src)="(assets\/|style\.css)/g, `$1="${up}$2`) : html;
+};
+
+fs.writeFileSync('index.html', page());
+console.log('ok raiz');
+const dir = '../versoes';
+if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
+  const v = JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8'));
+  if (!/^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(v.slug || '')) { console.log('pulei', f, '(slug)'); continue; }
+  fs.mkdirSync(v.slug, { recursive: true });
+  fs.writeFileSync(`${v.slug}/index.html`, page(v));
+  console.log('ok', v.slug);
+}
