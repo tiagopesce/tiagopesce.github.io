@@ -6,6 +6,7 @@ const dim = {};
 for (const f of fs.readdirSync('assets')) {
   const b = fs.readFileSync('assets/' + f); let w, h;
   if (b[0] === 0x89) { w = b.readUInt32BE(16); h = b.readUInt32BE(20); }
+  else if (b[0] === 0x47) { w = b.readUInt16LE(6); h = b.readUInt16LE(8); }
   else { let i = 2; while (i < b.length) { if (b[i] !== 0xFF) { i++; continue; } const m = b[i + 1];
     if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) { h = b.readUInt16BE(i + 5); w = b.readUInt16BE(i + 7); break; }
     i += 2 + b.readUInt16BE(i + 2); } }
@@ -19,9 +20,19 @@ const set = (from, to, alt, cls = '') => `  <div class="set${cls}">\n` +
 const one = (n, alt) => `  <div class="set one">\n${img(n, alt)}\n  </div>`;
 const fig = (name, alt) => { const f = name + '.png', [w, h] = dim[f];
   return `  <a class="fig" href="assets/${f}"><img src="assets/${f}" width="${w}" height="${h}" loading="lazy" alt="${alt}"></a>`; };
+// GIF com imagem parada para quem pede menos movimento no sistema.
+const anim = (name, alt) => { const f = name + '.gif', [w, h] = dim[f];
+  return `  <a class="fig" href="assets/${f}"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/${name}.png"><img src="assets/${f}" width="${w}" height="${h}" alt="${alt}"></picture></a>`; };
 const tags = t => `  <p class="tags">${t.map(x => `<span>#${x}</span>`).join(' ')}</p>`;
 const link = (href, label, host) => `  <a class="card" href="${href}" rel="noopener"><strong>${label}</strong><span>${host}</span></a>`;
 const post = (date, body, pinned) => `<article class="post">\n${body}\n  <p class="meta">${pinned ? '<span class="pin">Pinned</span> ' : ''}<time>${date}</time></p>\n</article>`;
+
+// Abre todas as páginas, antes de qualquer ordem por enfoque.
+const lead = post('Jan 1st, 2027', [
+  '  <h2>Designed for the gloved hand</h2>',
+  anim('glove-touch', 'Touch demo. A marked area shows what a thick PPE glove covers: the label of the Save button. On press, a ripple opens around the button, outside the covered area. Then the Delete button is pressed and disappears, leaving a mark that fades in its place.'),
+  '  <p>On a factory floor, the hand covers the button it presses. If the screen does not answer, the operator gets the blame. So buttons grow to 66 px, the whole row is the switch, the value stays above the finger, and the press spreads beyond the button, where the operator can still see it.</p>',
+].join('\n'));
 
 const posts = [
   post('Dec 22nd, 2026', [
@@ -89,9 +100,9 @@ const page = (v = {}) => {
   const first = (v.ordem || []).filter(id => ids.includes(id));
   const rest = ids.filter(id => !first.includes(id));
   const get = id => posts[ids.indexOf(id)];
-  const body = v.slug
+  const body = lead + '\n' + (v.slug
     ? [...first.map(get), rest.length ? '<h2 class="more">More work</h2>' : '', ...rest.map(get)].filter(Boolean).join('\n')
-    : posts.join('\n');
+    : posts.join('\n'));
   const intro = v.intro ? `\n  <p class="intro">${esc(v.intro)}</p>` : '';
   const strip = (v.numeros || []).length
     ? `\n  <ul class="strip">\n${v.numeros.map(([n, t]) => `    <li><strong>${esc(n)}</strong> ${esc(t)}</li>`).join('\n')}\n  </ul>` : '';
@@ -123,7 +134,7 @@ ${body}
 </body>
 </html>
 `;
-  return up ? html.replace(/(href|src)="(assets\/|style\.css)/g, `$1="${up}$2`) : html;
+  return up ? html.replace(/(href|src|srcset)="(assets\/|style\.css)/g, `$1="${up}$2`) : html;
 };
 
 fs.writeFileSync('index.html', page());
