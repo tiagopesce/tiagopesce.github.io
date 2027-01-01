@@ -46,7 +46,7 @@ const posts = [
     '  <h3>5. Pages</h3>',
     fig('atomic-5-page', 'Register page in dark mode with the error state'),
     '  <p>A page is the template with real content and real states: a person\'s name, a registration ID, and the error that person will meet when the ID is already taken. Light and dark are the same page with different tokens.</p>',
-    '  <p>The rule that holds it together: a component calls another component and nothing is copied. Fix the atom and every page that uses it is fixed. A selection of the components is in the next post.</p>',
+    '  <p>The rule that holds it together: a component calls another component and nothing is copied. Fix the atom and every page that uses it is fixed. The component sheets on this page show a selection of them.</p>',
     tags(['design system', 'atomic design', 'figma', 'ui ux design']),
   ].join('\n')),
   post('Oct 23rd, 2026', [
